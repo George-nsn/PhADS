@@ -1,11 +1,16 @@
+include LICENSE
+include setup.py
+include pyproject.toml
 include README.md
 include README_EN.md
 include MODEL_CARD.md
 include description.md
 include environment.yml
-include prost.yml
 recursive-include scripts *.py
 recursive-include database *
-recursive-exclude __pycache__ *
-recursive-exclude scripts/__pycache__ *
+recursive-include tests *.py
+prune database/foldseek_db_backup_*
+prune database_backup_*
+prune bioconda-recipe
+global-exclude *__pycache__*
 global-exclude *.py[cod]

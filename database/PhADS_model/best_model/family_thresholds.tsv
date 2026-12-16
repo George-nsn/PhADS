@@ -1,37 +1,214 @@
-family_id	sample_count	threshold_strict	threshold_moderate	threshold_loose	strict_confidence	moderate_confidence	loose_confidence
-cluster_0	1175	0.0013	0.0015	0.0021	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_181	493	0.0009	0.0012	0.0021	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_4	487	0.0005	0.0006	0.0008	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_6	281	0.0007	0.0008	0.0011	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_5	240	0.0006	0.0007	0.0009	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_2	174	0.0008	0.0015	0.0027	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_10	130	0.0011	0.0013	0.0016	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_74	113	0.0003	0.0005	0.0005	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_183	100	0.0004	0.0008	0.0122	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_131	98	0.0004	0.0006	0.001	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_17	87	0.0006	0.0014	0.0036	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_197	85	0.0003	0.0003	0.0004	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_192	80	0.0009	0.0012	0.0018	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_182	62	0.0004	0.0004	0.0005	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_175	54	0.001	0.0011	0.0016	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_187	53	0.0031	0.0038	0.0049	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_196	49	0.0006	0.0008	0.0032	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_101	40	0.0006	0.0007	0.0013	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_8	39	0.0004	0.0006	0.0007	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_3	38	0.0085	0.0124	0.0169	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_12	33	0.0007	0.0016	0.0026	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_127	31	0.0004	0.0006	0.0017	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_103	30	0.0004	0.0004	0.0005	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_7	28	0.0002	0.0002	0.0002	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_123	27	0.0004	0.0004	0.0006	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_69	22	0.0006	0.0009	0.0011	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_208	18	0.0009	0.001	0.0014	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_88	17	0.0012	0.0018	0.0037	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_202	15	0.0004	0.0005	0.0006	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_14	15	0.0004	0.0004	0.0004	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_89	13	0.0001	0.0002	0.0003	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_145	13	0.0003	0.0003	0.0004	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_32	12	0.0041	0.005	0.0059	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_72	12	0.0014	0.0017	0.0019	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_95	11	0.001	0.0011	0.0012	confident(n=0)	confident(n=0)	confident(n=0)
-cluster_77	11	0.0012	0.0012	0.0012	confident(n=0)	confident(n=0)	confident(n=0)
+family_id	sample_count	threshold_strict	threshold_moderate	threshold_loose	strict_confidence	moderate_confidence	loose_confidence	threshold_tier
+cluster_0	1175	0.0621568918	0.06863802899999999	0.0868978616	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_181	493	0.0599876866	0.07096317199999996	0.11695598319999978	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_4	487	0.0581838608	0.0658682238	0.09822902975999999	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_6	281	0.04393595	0.052974816	0.06985742919999995	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_5	240	0.036819961199999994	0.0400021545	0.06099715869999971	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_2	174	0.05049240460000004	0.10517452959999998	0.1902495550000003	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_10	130	0.048818999400000014	0.05762216364999999	0.0758952100399999	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_74	113	0.030488229199999998	0.031439386199999995	0.04867852831999995	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_183	100	0.029751616600000003	0.03369087634999998	0.07265864554000004	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_131	98	0.020967328699999996	0.025245652849999998	0.04817710308	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_17	87	0.07196731600000002	0.08376417250000001	0.11077795976000007	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_197	85	0.026725839200000004	0.0282638318	0.04292860992	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_192	80	0.02236827430000003	0.03006082059999999	0.04465170109999993	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_182	62	0.0246992115	0.027767337749999996	0.04130246760000001	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_175	54	0.0198558705	0.022257591049999994	0.04189822307999998	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_187	53	0.04280422840000001	0.058464713799999984	0.08169440631999997	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_196	49	0.0188557742	0.025720107399999935	0.04040656631999993	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_101	40	0.0390709404	0.05842386254999995	0.07689794976	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_8	39	0.039147220000000024	0.06070643260000001	0.10069930147999988	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_3	38	0.06113499590000001	0.07039125099999997	0.09893820910000004	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_12	33	0.050445294800000005	0.06149158999999997	0.14224749807999998	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_127	31	0.03282988	0.04374999	0.08072879419999998	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_103	30	0.014993804900000008	0.02614327104999997	0.032791472440000004	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_7	28	0.021219192799999998	0.0217147109	0.02342600494	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_123	27	0.0518851504	0.0532881249	0.05658240302	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_69	22	0.0527465495	0.07199036514999999	0.08755353395999999	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_208	18	0.058076190000000014	0.07490905049999994	0.10402452209999993	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_88	17	0.037362218	0.09112229239999983	0.24621384248	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_14	15	0.033102608	0.03960316349999998	0.04834288469999999	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_202	15	0.02164594	0.0245713418	0.025224193160000002	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_145	13	0.0141743188	0.01646673799999999	0.019208457199999994	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_89	13	0.0107692592	0.011667358399999998	0.012492678079999998	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_32	12	0.026758743600000003	0.039441539499999984	0.05111989190000002	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_72	12	0.0224229889	0.025049013249999995	0.027099521050000002	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_77	11	0.03996825	0.0465168625	0.0517557525	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_95	11	0.05341124	0.0567345015	0.0593931107	confident(n=0)	confident(n=0)	confident(n=0)	empirical_n_ge_10
+cluster_177	9	0.06044376	0.06044376	0.06044376	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_162	8	0.060776472	0.060776472	0.060776472	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_19	8	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_21	8	0.0405342	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_57	8	0.11777186	0.11777186	0.11777186	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_15	7	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_35	7	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_1	6	0.10550272	0.10550272	0.10550272	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_130	6	0.07329339	0.07329339	0.07329339	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_164	6	0.13591611	0.13591611	0.13591611	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_18	6	0.06376886	0.06376886	0.06376886	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_22	6	0.041235626	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_36	6	0.0933609	0.0933609	0.0933609	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_66	6	0.064109154	0.064109154	0.064109154	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_107	5	0.05105925	0.05105925	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_114	5	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_126	5	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_134	5	0.07785237	0.07785237	0.07785237	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_143	5	0.15678883	0.15678883	0.15678883	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_165	5	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_20	5	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_60	5	0.15543562	0.15543562	0.15543562	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_97	5	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_11	4	0.08745861	0.08745861	0.08745861	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_139	4	0.22162223	0.22162223	0.22162223	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_185	4	0.063105226	0.063105226	0.063105226	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_55	4	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_58	4	0.17557698	0.17557698	0.17557698	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_116	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_128	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_133	3	0.042309698	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_150	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_151	3	0.038650155	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_156	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_176	3	0.120196454	0.120196454	0.120196454	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_188	3	0.04311132	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_30	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_44	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_48	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_9	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_91	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_96	3	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_119	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_13	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_132	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_140	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_155	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_159	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_16	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_168	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_184	2	0.24305205	0.24305205	0.24305205	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_206	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_50	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_76	2	0.26598403	0.26598403	0.26598403	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_78	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_84	2	0.0370910896	0.04513342625	0.060195134699999854	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded(overlap_families=0)	small_sample_guarded
+cluster_100	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_102	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_104	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_105	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_106	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_108	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_109	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_110	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_111	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_112	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_113	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_115	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_117	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_118	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_120	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_121	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_122	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_124	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_125	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_129	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_135	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_136	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_137	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_138	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_141	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_142	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_144	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_146	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_147	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_148	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_149	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_152	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_153	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_154	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_157	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_158	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_160	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_161	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_163	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_166	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_167	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_169	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_170	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_171	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_172	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_173	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_174	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_178	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_179	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_180	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_186	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_189	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_190	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_191	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_193	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_194	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_195	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_198	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_199	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_200	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_201	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_203	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_204	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_205	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_207	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_209	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_210	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_211	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_212	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_23	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_24	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_25	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_26	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_27	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_28	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_29	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_31	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_33	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_34	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_37	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_38	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_39	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_40	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_41	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_42	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_43	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_45	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_46	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_47	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_49	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_51	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_52	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_53	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_54	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_56	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_59	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_61	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_62	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_63	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_64	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_65	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_67	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_68	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_70	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_71	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_73	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_75	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_79	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_80	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_81	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_82	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_83	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_85	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_86	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_87	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_90	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_92	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_93	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_94	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_98	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded
+cluster_99	1	0.0370910896	0.04513342625	0.060195134699999854	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded(overlap_families=0)	singleton_guarded

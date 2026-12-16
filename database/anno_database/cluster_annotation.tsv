@@ -56,7 +56,7 @@ Cluster_53	AcrIF1	G3DSA:3.30.67.30	PF20829: Anti-CRISPR protein Acr30-35/AcrF1 [
 Cluster_54	dara	G3DSA:1.10.287.1490	PF18788: Defence against restriction A N-terminal [IPR041140: Defence against restriction A, N-terminal];PF18789: Defence against restriction A C-terminal [IPR041501: Defence against restriction A, C-terminal]	-	-	-	-	NF052326: antirestriction phage head protein DarA [IPR064501: Defense against restriction protein A]	-	-	-	-	Coil: Coil	mobidb-lite: consensus disorder prediction	-	-
 Cluster_55	AcrIF9	-	-	-	-	-	-	-	-	-	-	cd22260: AcrIF9	-	-	-	-
 Cluster_56	AcrIF21	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-
-Cluster_57	abc2	-	PF11043: Bacteriophage P22, anti-RecBCD protein 2 [IPR020500: Anti-RecBCD protein 2, bacteriophage P22];PF24729: Acb2/Tad1, hairpin domain [IPR056098: Acb2/Tad1, hairpin domain]	-	-	-	-	-	-	-	-	-	-	-	-	-
+Cluster_57	abc2	-	PF11043: Bacteriophage P22, anti-RecBCD protein 2 [IPR020500: Anti-RecBCD protein 2, bacteriophage P22];PF24729: Acb2/Tad1, hairpin domain [IPR056098: Acb2/Tad1, hairpin domain]	-	-	-	-	-	-	-	-	-	Coil: Coil	-	-	-
 Cluster_58	AcrIIA26	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-
 Cluster_59	AcrIB9	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-
 Cluster_60	AcrIIA3	-	-	-	-	-	-	NF033948: anti-CRISPR protein AcrIIA3 [IPR061052: AcrIIA3]	-	-	-	-	-	-	-	-
@@ -211,3 +211,4 @@ Cluster_208	AcrIE10	-	-	-	-	-	-	-	-	-	-	-	-	mobidb-lite: consensus disorder pred
 Cluster_209	H_NS	G3DSA:1.10.287.1050 [IPR027454: Histone-like protein H-NS, N-terminal]	PF22470: H-NS histone-like proteins, N-terminal domain [IPR054180: DNA-binding protein H-NS-like, N-terminal domain]	G3DSA:1.10.287.1050:FF:000001: DNA-binding protein	PTHR38097	-	-	-	-	-	SSF81273: H-NS histone-like proteins	-	Coil: Coil	-	PIRSF002096: HnS [IPR001801: DNA-binding protein H-NS-like]	-
 Cluster_210	gp4	-	-	-	-	-	-	NF041858: phage anti-silencing protein Mip [IPR061104: Phage anti-silencing protein Mip]	-	-	-	-	-	-	-	-
 Cluster_211	gp5_5	-	PF11247: Bacteriophage T7, gene 5.5 [IPR022611: Protein suppressor of silencing, bacteriophage T7]	-	-	-	-	-	-	-	-	-	-	-	-	-
+Cluster_212	RelB3	G3DSA:6.10.250.2100	PF18506: RelB Antitoxin [IPR049537: Antitoxin RelB-like]	-	-	-	-	-	-	-	-	-	-	-	-	-

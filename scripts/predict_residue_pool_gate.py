@@ -120,6 +120,18 @@ def parse_args():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--output-tsv", default="prediction_results.tsv")
     parser.add_argument("--topk-tsv", default="prediction_topk.tsv")
+    parser.add_argument(
+        "--output-policy",
+        choices=["ads_candidate", "family_supported"],
+        default="ads_candidate",
+        help="Rows exported to --output-tsv: ads_candidate exports every ADS_candidate row regardless of "
+             "family-distance filter_status; family_supported additionally requires filter_status == 'Pass'",
+    )
+    parser.add_argument(
+        "--all-results-tsv",
+        default="",
+        help="Optional audit TSV containing every query's final candidate before output filtering",
+    )
     parser.add_argument("--print-topk", action="store_true")
     return parser.parse_args()
 
@@ -451,42 +463,71 @@ def lookup_ads_function(seq_id: str, ads_map: Dict[str, str]) -> str:
     return ""
 
 
-def load_thresholds(path: str) -> Dict[str, Dict[str, object]]:
+def load_thresholds(path: str, require_table: bool = False) -> Dict[str, Dict[str, object]]:
     if not path or not os.path.exists(path):
+        if require_table:
+            raise FileNotFoundError(f"Threshold table is missing: {path!r}")
         return {}
     out: Dict[str, Dict[str, object]] = {}
-    with open(path, "r", encoding="utf-8-sig", errors="ignore") as handle:
-        header_line = handle.readline().strip()
-        if not header_line:
+    with open(path, "r", encoding="utf-8-sig", errors="strict", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        if not reader.fieldnames:
+            if require_table:
+                raise ValueError(f"Threshold table has no header: {path}")
             return {}
-        header = [item.strip() for item in header_line.split("\t") if item.strip()]
-        if len(header) <= 1:
-            header = header_line.split()
-        col_idx = {name: idx for idx, name in enumerate(header)}
+        fieldnames = [str(name).strip() for name in reader.fieldnames if name is not None]
         required = ["family_id", "threshold_strict", "threshold_moderate", "threshold_loose"]
-        if any(key not in col_idx for key in required):
+        missing = [key for key in required if key not in fieldnames]
+        if missing:
+            if require_table:
+                raise ValueError(f"Threshold table {path} is missing required columns: {missing}")
             return {}
-        for line in handle:
-            line = line.strip()
-            if not line:
+        for line_number, raw_row in enumerate(reader, start=2):
+            if raw_row is None:
                 continue
-            parts = [item.strip() for item in line.split("\t") if item.strip()]
-            if len(parts) <= 1:
-                parts = line.split()
-            if len(parts) < max(col_idx.values()) + 1:
+            if None in raw_row:
+                if require_table:
+                    raise ValueError(f"Threshold table {path} has extra fields at line {line_number}")
                 continue
-            family_id = parts[col_idx["family_id"]]
+            row = {
+                str(key).strip(): ("" if value is None else str(value).strip())
+                for key, value in raw_row.items()
+                if key is not None
+            }
+            family_id = row.get("family_id", "")
+            if not family_id:
+                if require_table:
+                    raise ValueError(f"Threshold table {path} has an empty family_id at line {line_number}")
+                continue
             try:
-                out[family_id] = {
-                    "strict": float(parts[col_idx["threshold_strict"]]),
-                    "moderate": float(parts[col_idx["threshold_moderate"]]),
-                    "loose": float(parts[col_idx["threshold_loose"]]),
-                    "strict_confidence": parts[col_idx["strict_confidence"]] if "strict_confidence" in col_idx and col_idx["strict_confidence"] < len(parts) else "",
-                    "moderate_confidence": parts[col_idx["moderate_confidence"]] if "moderate_confidence" in col_idx and col_idx["moderate_confidence"] < len(parts) else "",
-                    "loose_confidence": parts[col_idx["loose_confidence"]] if "loose_confidence" in col_idx and col_idx["loose_confidence"] < len(parts) else "",
-                }
-            except ValueError:
+                strict = float(row["threshold_strict"])
+                moderate = float(row["threshold_moderate"])
+                loose = float(row["threshold_loose"])
+            except (KeyError, TypeError, ValueError) as exc:
+                if require_table:
+                    raise ValueError(f"Threshold table {path} has invalid numeric values at line {line_number}") from exc
                 continue
+            if not all(np.isfinite(value) for value in (strict, moderate, loose)):
+                if require_table:
+                    raise ValueError(f"Threshold table {path} has non-finite values at line {line_number}")
+                continue
+            if min(strict, moderate, loose) < 0.0 or not (strict <= moderate <= loose):
+                if require_table:
+                    raise ValueError(
+                        f"Threshold table {path} must satisfy 0 <= strict <= moderate <= loose at line {line_number}"
+                    )
+                continue
+            out[family_id] = {
+                "strict": strict,
+                "moderate": moderate,
+                "loose": loose,
+                "threshold_tier": row.get("threshold_tier", ""),
+                "strict_confidence": row.get("strict_confidence", ""),
+                "moderate_confidence": row.get("moderate_confidence", ""),
+                "loose_confidence": row.get("loose_confidence", ""),
+            }
+    if require_table and not out:
+        raise ValueError(f"Threshold table contains no valid family thresholds: {path}")
     return out
 
 
@@ -496,17 +537,31 @@ def load_ads_detection_threshold(path: str) -> Dict[str, object]:
     with open(path, "r", encoding="utf-8-sig", errors="ignore", newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         for row in reader:
+            score_kind = str(row.get("score_kind", "") or "").strip()
+            if score_kind and score_kind.lower() != "heuristic_judge":
+                raise ValueError(
+                    f"Unsupported ADS detection threshold score_kind={score_kind!r}; expected 'heuristic_judge'"
+                )
+            decision_rule = str(row.get("decision_rule", "") or "").strip()
+            if decision_rule and decision_rule != "score_only":
+                raise ValueError(
+                    f"Unsupported ADS detection threshold decision_rule={decision_rule!r}; expected 'score_only'"
+                )
             try:
-                return {
-                    "score_field": row.get("score_field", "judge_score") or "judge_score",
-                    "threshold": float(row["threshold"]),
-                    "selection_rule": row.get("selection_rule", ""),
-                    "source": row.get("source", ""),
-                    "calibration_fraction": row.get("calibration_fraction", ""),
-                    "n_splits": row.get("n_splits", ""),
-                }
+                threshold = float(row["threshold"])
             except (KeyError, TypeError, ValueError):
                 return {}
+            return {
+                "score_field": row.get("score_field", "judge_score") or "judge_score",
+                "score_kind": score_kind,
+                "score_version": str(row.get("score_version", "") or "").strip(),
+                "decision_rule": decision_rule,
+                "threshold": threshold,
+                "selection_rule": row.get("selection_rule", ""),
+                "source": row.get("source", ""),
+                "calibration_fraction": row.get("calibration_fraction", ""),
+                "n_splits": row.get("n_splits", ""),
+            }
     return {}
 
 
@@ -640,6 +695,252 @@ def judge_score(proto_dist: float, proto_prob: float, proto_rank: int, hmm_score
     )
 
 
+def prediction_reliability_level(
+    ads_detection_score: float,
+    ads_detection_threshold: float,
+    ads_detection_status: str,
+    filter_status: str,
+    pred_distance2: float,
+    threshold_limit: float,
+    confidence: float,
+    hmm_score: float,
+    nearest_label: int,
+    pred_label: int,
+    gallery_size: int,
+    threshold_tier: str = "",
+    filter_mode: str = "",
+) -> str:
+    """Return an auditable four-level heuristic reliability assessment.
+
+    This is not a calibrated probability. It combines ADS-threshold margin,
+    family-distance support, HMM support, relative prototype confidence, and
+    nearest-instance agreement on the decoupled dual-axis decision:
+      - anything other than a calibrated ADS_candidate is D_very_low;
+      - ADS_candidate + family Pass + empirical_n_ge_10 may reach A_high;
+      - ADS_candidate + family Pass on guarded/unknown tiers caps at B_moderate;
+      - ADS_candidate + family Fail (distance unsupported) caps at C_low.
+    """
+    if (
+        ads_detection_status != "ADS_candidate"
+        or not np.isfinite(ads_detection_score)
+        or not np.isfinite(ads_detection_threshold)
+    ):
+        return "D_very_low"
+
+    score = 0.0
+
+    # ADS evidence: use the margin relative to the calibrated decision point.
+    threshold_scale = max(abs(float(ads_detection_threshold)), 1e-8)
+    margin_ratio = (float(ads_detection_score) - float(ads_detection_threshold)) / threshold_scale
+    if margin_ratio >= 0.50:
+        score += 3.0
+    elif margin_ratio >= 0.15:
+        score += 2.0
+    elif margin_ratio >= 0.03:
+        score += 1.0
+
+    # Family assignment: calibrated distance filtering is preferred. For
+    # families without a threshold, normalized-embedding distance is only a
+    # weaker fallback and cannot by itself establish reliability.
+    if filter_status == "Pass":
+        score += 3.0
+        if np.isfinite(threshold_limit) and threshold_limit > 0:
+            distance_ratio = float(pred_distance2) / float(threshold_limit)
+            if distance_ratio <= 0.75:
+                score += 2.0
+            elif distance_ratio <= 1.0:
+                score += 1.0
+    elif filter_status == "NoThreshold":
+        if float(pred_distance2) <= 0.25:
+            score += 2.0
+        elif float(pred_distance2) <= 0.45:
+            score += 1.0
+        elif float(pred_distance2) >= 0.65:
+            score -= 1.0
+
+    # HMM score is row-normalized support, not an HMMER probability.
+    if float(hmm_score) >= 0.80:
+        score += 2.0
+    elif float(hmm_score) >= 0.30:
+        score += 1.0
+
+    # Compare softmax confidence against the uniform baseline because the
+    # absolute probability is diluted across a large gallery.
+    uniform_confidence = 1.0 / max(int(gallery_size), 1)
+    confidence_ratio = float(confidence) / uniform_confidence
+    if confidence_ratio >= 3.0:
+        score += 1.0
+    elif confidence_ratio >= 1.5:
+        score += 0.5
+
+    if int(nearest_label) == int(pred_label):
+        score += 1.0
+
+    if score >= 8.0:
+        level = "A_high"
+    elif score >= 5.0:
+        level = "B_moderate"
+    elif score >= 2.0:
+        level = "C_low"
+    else:
+        level = "D_very_low"
+
+    tier = str(threshold_tier or "").strip()
+    if filter_status == "Fail":
+        return "C_low" if level in {"A_high", "B_moderate"} else level
+    if level == "A_high" and (
+        filter_mode == "none"
+        or filter_status == "NoThreshold"
+        or tier != "empirical_n_ge_10"
+    ):
+        return "B_moderate"
+    return level
+
+
+def select_best_gallery_pos(
+    prototype_top1_gallery_pos: int,
+    candidate_positions: Sequence[int],
+    proto_distances: np.ndarray,
+    proto_probs: np.ndarray,
+    proto_ranks: np.ndarray,
+    hmm_values: np.ndarray,
+    hmm_ranks: np.ndarray,
+    hmm_top_pos: int,
+    judge_mode: str,
+) -> int:
+    prototype_top1_gallery_pos = int(prototype_top1_gallery_pos)
+    if judge_mode != "heuristic":
+        return prototype_top1_gallery_pos
+    positions = sorted({int(pos) for pos in candidate_positions} | {prototype_top1_gallery_pos})
+    return max(
+        positions,
+        key=lambda pos: judge_score(
+            proto_dist=float(proto_distances[pos]),
+            proto_prob=float(proto_probs[pos]),
+            proto_rank=int(proto_ranks[pos]),
+            hmm_score=float(hmm_values[pos]),
+            hmm_rank=int(hmm_ranks[pos]),
+            is_proto_top1=(int(proto_ranks[pos]) == 1),
+            is_hmm_top1=(pos == int(hmm_top_pos) and hmm_values[pos] > 0),
+        ),
+    )
+
+
+def select_ads_detection_candidate(
+    candidates: Sequence[Dict[str, object]],
+    selected_gallery_pos: int,
+) -> Dict[str, object]:
+    """Return the heuristic-judge candidate frozen for ADS detection.
+
+    Family-distance fallback is intentionally not applied here so that
+    ads_detection_score, the detection cluster and ads_detection_threshold*
+    always describe the same candidate.
+    """
+    if not candidates:
+        raise ValueError("Candidate list must be non-empty")
+    selected_gallery_pos = int(selected_gallery_pos)
+    for candidate in candidates:
+        if int(candidate["gallery_pos"]) == selected_gallery_pos:
+            return candidate
+    raise ValueError(f"Selected gallery position {selected_gallery_pos} is not present in candidates")
+
+
+def select_final_candidate(
+    candidates: Sequence[Dict[str, object]],
+    selected_gallery_pos: int,
+    filter_mode: str,
+) -> Dict[str, object]:
+    selected = select_ads_detection_candidate(candidates, selected_gallery_pos)
+
+    if filter_mode != "none" and selected.get("filter_status") == "Fail":
+        pass_candidates = [candidate for candidate in candidates if candidate.get("filter_status") == "Pass"]
+        if pass_candidates:
+            selected = min(pass_candidates, key=lambda candidate: float(candidate["distance2"]))
+    return selected
+
+
+def selected_candidate_fields(candidate: Dict[str, object]) -> Dict[str, object]:
+    return {
+        "label": int(candidate["label"]),
+        "id": str(candidate["id"]),
+        "cluster": str(candidate["cluster"]),
+        "rep": str(candidate["rep"]),
+        "distance2": float(candidate["distance2"]),
+        "confidence": float(candidate["confidence"]),
+        "filter_status": str(candidate["filter_status"]),
+        "threshold_limit": float(candidate["threshold_limit"]),
+        "threshold_confidence": str(candidate.get("threshold_confidence", "")),
+        "threshold_tier": str(candidate.get("threshold_tier", "")),
+        "judge_score": float(candidate.get("judge_score", float("nan"))),
+        "hmm_score": float(candidate.get("hmm_score", 0.0)),
+        "ads_function": str(candidate.get("ads_function", "")),
+    }
+
+
+VALID_OUTPUT_POLICIES = ("ads_candidate", "family_supported")
+
+
+def filter_output_results(
+    results: Sequence[Dict[str, object]],
+    filter_mode: str = "moderate",
+    output_policy: str = "ads_candidate",
+) -> List[Dict[str, object]]:
+    """Select rows for --output-tsv under the dual-axis output policy.
+
+    ads_candidate keeps every calibrated ADS detection positive even when the
+    family-distance filter fails; family_supported additionally requires
+    filter_status == "Pass". NotCalibrated and Unknown_or_non_ADS rows are
+    never exported. filter_mode is retained for call compatibility.
+    """
+    if output_policy not in VALID_OUTPUT_POLICIES:
+        raise ValueError(f"Unsupported output policy: {output_policy!r}")
+    selected: List[Dict[str, object]] = []
+    for item in results:
+        if item.get("ads_detection_status") != "ADS_candidate":
+            continue
+        if output_policy == "family_supported" and item.get("filter_status") != "Pass":
+            continue
+        selected.append(item)
+    return selected
+
+
+def format_full_precision(value: object) -> str:
+    if isinstance(value, (float, np.floating)):
+        return repr(float(value))
+    if isinstance(value, (int, np.integer)):
+        return str(int(value))
+    return "" if value is None else str(value)
+
+
+def write_all_results_tsv(path: str, results: Sequence[Dict[str, object]], cluster_func_cols: Sequence[str]) -> None:
+    if not path:
+        return
+    func_cols = [f"cluster_func_{name}" for name in cluster_func_cols]
+    header = [
+        "query_id", "mode", "closest_member", "pred_id", "pred_label", "pred_cluster", "pred_cluster_rep",
+        "pred_distance2", "confidence", "filter_mode", "threshold_confidence", "filter_status", "threshold_limit",
+        "threshold_tier", "nearest_sequence_id", "nearest_sequence_label", "nearest_sequence_distance2",
+        "nearest_sequence_function_summary", "pred_ads_function", "hmm_gate", "esm_gate", "hmm_score",
+        "judge_score", "prototype_source", "ads_detection_score", "ads_detection_threshold",
+        "ads_detection_status", "ads_detection_threshold_source", "ads_detection_threshold_mode",
+        "ads_detection_threshold_rule", "ads_detection_threshold_cluster", "prediction_reliability",
+        *func_cols,
+    ]
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t")
+        writer.writerow(header)
+        for item in results:
+            func_values = item.get("cluster_func_values", {})
+            row = []
+            for column in header:
+                if column.startswith("cluster_func_"):
+                    value = func_values.get(column[len("cluster_func_"):], "")
+                else:
+                    value = item.get(column, "")
+                row.append(format_full_precision(value))
+            writer.writerow(row)
+
+
 def maybe_filter_gallery(gallery, labels, ids, retained_labels: Optional[Sequence[int]], device: torch.device):
     if not retained_labels:
         return gallery, labels, ids
@@ -681,7 +982,7 @@ def main():
 
     cluster_annotation, cluster_func_cols, annotation_reps = load_cluster_annotation(args.cluster_annotation_txt)
     ads_function = load_ads_function(args.ads_function_txt)
-    thresholds = load_thresholds(args.threshold_tsv) if args.filter_mode != "none" else {}
+    thresholds = load_thresholds(args.threshold_tsv, require_table=True) if args.filter_mode != "none" else {}
     ads_detection_threshold = load_ads_detection_threshold(args.ads_detection_threshold_tsv)
     ads_detection_cluster_thresholds = load_ads_detection_cluster_thresholds(args.ads_detection_cluster_threshold_tsv)
     ads_detection_mode = resolve_ads_detection_mode(args.ads_detection_threshold_mode, args.model_type, ads_detection_cluster_thresholds)
@@ -751,35 +1052,28 @@ def main():
                 hmm_ranks = rank_desc(hmm_values)
                 hmm_top_pos = int(np.argmax(hmm_values)) if len(hmm_values) else 0
                 prototype_top1_gallery_pos = int(top_idx[row, 0].item())
-                best_gallery_pos = prototype_top1_gallery_pos
+                candidate_positions = [int(x.item()) for x in top_idx[row]]
                 if args.judge_mode == "heuristic" and args.mode == "prototype":
-                    candidate_positions = set(int(x.item()) for x in top_idx[row])
                     for pos in np.argsort(-hmm_values, kind="mergesort")[:max(1, int(args.topk_hmm))]:
-                        if hmm_values[int(pos)] > 0:
-                            candidate_positions.add(int(pos))
-                    best_gallery_pos = max(
-                        candidate_positions,
-                        key=lambda pos: judge_score(
-                            proto_dist=float(d2_row[pos]),
-                            proto_prob=float(prob_row[pos]),
-                            proto_rank=int(proto_ranks[pos]),
-                            hmm_score=float(hmm_values[pos]),
-                            hmm_rank=int(hmm_ranks[pos]),
-                            is_proto_top1=(int(proto_ranks[pos]) == 1),
-                            is_hmm_top1=(pos == hmm_top_pos and hmm_values[pos] > 0),
-                        ),
-                    )
-                best_label = int(gallery_labels[best_gallery_pos])
-                best_id = str(gallery_ids[best_gallery_pos])
-                pred_cluster = cluster_names.get(best_label, f"cluster_{best_label}")
-                best_dist = float(d2_row[best_gallery_pos])
-                best_conf = float(prob_row[best_gallery_pos])
-                pred_rep = annotation_reps.get(best_label, payload.get("cluster_representatives", {}).get(best_label, "NA"))
+                        pos = int(pos)
+                        if hmm_values[pos] > 0 and pos not in candidate_positions:
+                            candidate_positions.append(pos)
+                best_gallery_pos = select_best_gallery_pos(
+                    prototype_top1_gallery_pos=prototype_top1_gallery_pos,
+                    candidate_positions=candidate_positions,
+                    proto_distances=d2_row,
+                    proto_probs=prob_row,
+                    proto_ranks=proto_ranks,
+                    hmm_values=hmm_values,
+                    hmm_ranks=hmm_ranks,
+                    hmm_top_pos=hmm_top_pos,
+                    judge_mode=args.judge_mode if args.mode == "prototype" else "off",
+                )
 
                 if args.mode == "instance":
-                    nearest_id = best_id
-                    nearest_label = best_label
-                    nearest_dist = best_dist
+                    nearest_id = str(gallery_ids[prototype_top1_gallery_pos])
+                    nearest_label = int(gallery_labels[prototype_top1_gallery_pos])
+                    nearest_dist = float(d2_row[prototype_top1_gallery_pos])
                 elif instance_gallery is not None:
                     nearest_pos = int(ins_idx[row].item())
                     nearest_id = instance_ids[nearest_pos]
@@ -789,17 +1083,6 @@ def main():
                     nearest_id = ""
                     nearest_label = -1
                     nearest_dist = float("nan")
-
-                filter_status = "Pass"
-                threshold_limit = float("inf")
-                threshold_confidence = ""
-                if args.filter_mode != "none" and thresholds:
-                    if pred_cluster in thresholds:
-                        threshold_limit = float(thresholds[pred_cluster][args.filter_mode])
-                        threshold_confidence = str(thresholds[pred_cluster].get(f"{args.filter_mode}_confidence", ""))
-                        filter_status = "Pass" if best_dist <= threshold_limit else "Fail"
-                    else:
-                        filter_status = "NoThreshold"
 
                 candidates = []
                 candidate_positions_for_output = [int(x.item()) for x in top_idx[row]]
@@ -813,14 +1096,19 @@ def main():
                     confidence = float(prob_row[gallery_pos])
                     candidate_status = "Pass"
                     candidate_limit = float("inf")
+                    candidate_confidence = ""
+                    candidate_tier = ""
                     if args.filter_mode != "none" and thresholds:
                         if cluster in thresholds:
                             candidate_limit = float(thresholds[cluster][args.filter_mode])
                             candidate_status = "Pass" if distance <= candidate_limit else "Fail"
+                            candidate_confidence = str(thresholds[cluster].get(f"{args.filter_mode}_confidence", ""))
+                            candidate_tier = str(thresholds[cluster].get("threshold_tier", ""))
                         else:
                             candidate_status = "NoThreshold"
                     candidates.append({
                         "rank": rank,
+                        "gallery_pos": int(gallery_pos),
                         "id": str(gallery_ids[gallery_pos]),
                         "label": label,
                         "cluster": cluster,
@@ -829,6 +1117,8 @@ def main():
                         "confidence": confidence,
                         "filter_status": candidate_status,
                         "threshold_limit": candidate_limit,
+                        "threshold_confidence": candidate_confidence,
+                        "threshold_tier": candidate_tier,
                         "ads_function": (
                             lookup_ads_function(str(gallery_ids[gallery_pos]), ads_function)
                             or lookup_ads_function(rep, ads_function)
@@ -848,43 +1138,49 @@ def main():
                         ) if args.judge_mode == "heuristic" else float("nan"),
                     })
 
-                if filter_status == "Fail" and args.filter_mode != "none":
-                    best_pass = None
-                    for candidate in candidates:
-                        if candidate["filter_status"] in {"Pass", "NoThreshold"}:
-                            if best_pass is None or candidate["distance2"] < best_pass["distance2"]:
-                                best_pass = candidate
-                    if best_pass is not None:
-                        best_label = int(best_pass["label"])
-                        best_id = str(best_pass["id"])
-                        pred_cluster = best_pass["cluster"]
-                        pred_rep = best_pass["rep"]
-                        best_dist = float(best_pass["distance2"])
-                        best_conf = float(best_pass["confidence"])
-                        filter_status = best_pass["filter_status"]
-                        threshold_limit = float(best_pass["threshold_limit"])
-                        threshold_confidence = str(thresholds.get(pred_cluster, {}).get(f"{args.filter_mode}_confidence", "")) if thresholds else ""
-
-                selected_judge_score = judge_score(
-                    proto_dist=float(d2_row[prototype_top1_gallery_pos]),
-                    proto_prob=float(prob_row[prototype_top1_gallery_pos]),
-                    proto_rank=int(proto_ranks[prototype_top1_gallery_pos]),
-                    hmm_score=float(hmm_values[prototype_top1_gallery_pos]),
-                    hmm_rank=int(hmm_ranks[prototype_top1_gallery_pos]),
-                    is_proto_top1=True,
-                    is_hmm_top1=(prototype_top1_gallery_pos == hmm_top_pos and hmm_values[prototype_top1_gallery_pos] > 0),
-                ) if args.judge_mode == "heuristic" else float("nan")
+                ads_detection_candidate = select_ads_detection_candidate(candidates, best_gallery_pos)
+                selected_candidate = select_final_candidate(candidates, best_gallery_pos, args.filter_mode)
+                final = selected_candidate_fields(selected_candidate)
+                best_label = int(final["label"])
+                best_id = str(final["id"])
+                pred_cluster = str(final["cluster"])
+                pred_rep = str(final["rep"])
+                best_dist = float(final["distance2"])
+                best_conf = float(final["confidence"])
+                filter_status = str(final["filter_status"])
+                threshold_limit = float(final["threshold_limit"])
+                threshold_confidence = str(final["threshold_confidence"])
+                threshold_tier = str(final["threshold_tier"])
+                selected_hmm_score = float(final["hmm_score"])
+                ads_detection_score = float(ads_detection_candidate.get("judge_score", float("nan")))
+                detection_cluster = str(ads_detection_candidate["cluster"])
                 global_detection_threshold = float(ads_detection_threshold.get("threshold", float("nan"))) if ads_detection_threshold else float("nan")
                 detection_threshold, detection_threshold_mode, detection_threshold_rule, detection_threshold_cluster = select_ads_detection_threshold(
-                    pred_cluster=pred_cluster,
+                    pred_cluster=detection_cluster,
                     global_threshold=global_detection_threshold,
                     mode=ads_detection_mode,
                     cluster_thresholds=ads_detection_cluster_thresholds,
                 )
-                if ads_detection_threshold and np.isfinite(selected_judge_score):
-                    ads_detection_status = "ADS_candidate" if selected_judge_score >= detection_threshold else "Unknown_or_non_ADS"
+                if ads_detection_threshold and np.isfinite(ads_detection_score):
+                    ads_detection_status = "ADS_candidate" if ads_detection_score >= detection_threshold else "Unknown_or_non_ADS"
                 else:
                     ads_detection_status = "NotCalibrated"
+
+                prediction_reliability = prediction_reliability_level(
+                    ads_detection_score=ads_detection_score,
+                    ads_detection_threshold=detection_threshold,
+                    ads_detection_status=ads_detection_status,
+                    filter_status=filter_status,
+                    pred_distance2=best_dist,
+                    threshold_limit=threshold_limit,
+                    confidence=best_conf,
+                    hmm_score=selected_hmm_score,
+                    nearest_label=nearest_label,
+                    pred_label=best_label,
+                    gallery_size=len(gallery_labels),
+                    threshold_tier=threshold_tier,
+                    filter_mode=args.filter_mode,
+                )
 
                 results.append({
                     "query_id": query_id,
@@ -900,52 +1196,57 @@ def main():
                     "threshold_confidence": threshold_confidence,
                     "filter_status": filter_status,
                     "threshold_limit": threshold_limit,
+                    "threshold_tier": threshold_tier,
                     "nearest_sequence_id": nearest_id,
                     "nearest_sequence_label": nearest_label,
                     "nearest_sequence_distance2": nearest_dist,
                     "nearest_sequence_function_summary": lookup_ads_function(nearest_id, ads_function),
-                    "pred_ads_function": (
-                        lookup_ads_function(best_id, ads_function)
-                        or lookup_ads_function(pred_rep, ads_function)
-                        or lookup_ads_function(pred_cluster, ads_function)
-                    ),
+                    "pred_ads_function": str(final["ads_function"]),
                     "hmm_gate": float(hmm_gate[row].detach().cpu().item()),
                     "esm_gate": float(seq_gate[row].detach().cpu().item()),
-                    "hmm_score": float(hmm_score_for_label(hmm_row, best_label)),
-                    "judge_score": selected_judge_score,
-                    "ads_detection_score": selected_judge_score,
+                    "hmm_score": selected_hmm_score,
+                    "judge_score": ads_detection_score,
+                    "ads_detection_score": ads_detection_score,
                     "ads_detection_threshold": detection_threshold,
                     "ads_detection_status": ads_detection_status,
                     "ads_detection_threshold_mode": detection_threshold_mode,
                     "ads_detection_threshold_rule": detection_threshold_rule,
                     "ads_detection_threshold_cluster": detection_threshold_cluster,
                     "ads_detection_threshold_source": ads_detection_threshold.get("source", "") if ads_detection_threshold else "",
+                    "prediction_reliability": prediction_reliability,
                     "prototype_source": "multi_prototype" if using_multi else "prototype",
                     "cluster_func_values": cluster_annotation.get(best_label, {}),
                     "topk": candidates,
+                    "selected_candidate": selected_candidate,
+                    "ads_detection_candidate": ads_detection_candidate,
                 })
 
     cluster_func_out_cols = [f"cluster_func_{name}" for name in cluster_func_cols]
+    if args.all_results_tsv:
+        write_all_results_tsv(args.all_results_tsv, results, cluster_func_cols)
+    output_results = filter_output_results(results, args.filter_mode, args.output_policy)
+
     with open(args.output_tsv, "w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t")
         writer.writerow([
             "query_id", "mode", "closest_member", "pred_id", "pred_label", "pred_cluster", "pred_cluster_rep",
             "pred_distance2", "confidence", "filter_mode", "threshold_confidence", "filter_status", "threshold_limit",
+            "threshold_tier",
             "nearest_sequence_id", "nearest_sequence_label", "nearest_sequence_distance2", "nearest_sequence_function_summary",
             "pred_ads_function", "hmm_gate", "esm_gate", "hmm_score", "judge_score", "prototype_source",
             "ads_detection_score", "ads_detection_threshold", "ads_detection_status", "ads_detection_threshold_source",
             "ads_detection_threshold_mode", "ads_detection_threshold_rule", "ads_detection_threshold_cluster",
+            "prediction_reliability",
             *cluster_func_out_cols,
         ])
-        for item in results:
-            if item["filter_status"] == "Fail" and args.filter_mode != "none":
-                continue
+        for item in output_results:
             func_values = [item["cluster_func_values"].get(name, "") for name in cluster_func_cols]
             nearest_dist = "" if not np.isfinite(item["nearest_sequence_distance2"]) else f"{item['nearest_sequence_distance2']:.6f}"
             writer.writerow([
                 item["query_id"], item["mode"], item["closest_member"], item["pred_id"], item["pred_label"],
                 item["pred_cluster"], item["pred_cluster_rep"], f"{item['pred_distance2']:.6f}", f"{item['confidence']:.6f}",
                 item["filter_mode"], item["threshold_confidence"], item["filter_status"], format_threshold(item["threshold_limit"]),
+                item["threshold_tier"],
                 item["nearest_sequence_id"], item["nearest_sequence_label"], nearest_dist,
                 item["nearest_sequence_function_summary"], item["pred_ads_function"],
                 f"{item['hmm_gate']:.6f}", f"{item['esm_gate']:.6f}",
@@ -955,6 +1256,7 @@ def main():
                 f"{item['ads_detection_threshold']:.6f}" if np.isfinite(item["ads_detection_threshold"]) else "",
                 item["ads_detection_status"], item["ads_detection_threshold_source"],
                 item["ads_detection_threshold_mode"], item["ads_detection_threshold_rule"], item["ads_detection_threshold_cluster"],
+                item["prediction_reliability"],
                 *func_values,
             ])
 
@@ -965,7 +1267,7 @@ def main():
             "candidate_distance2", "candidate_confidence", "filter_mode", "filter_status", "threshold_limit",
             "proto_rank", "hmm_score", "hmm_rank", "judge_score", "candidate_ads_function",
         ])
-        for item in results:
+        for item in output_results:
             for candidate in item["topk"]:
                 writer.writerow([
                     item["query_id"], item["mode"], candidate["rank"], candidate["id"], candidate["label"], candidate["cluster"],
@@ -976,11 +1278,12 @@ def main():
                     candidate["ads_function"],
                 ])
 
-    passed = sum(1 for item in results if item["filter_status"] != "Fail" or args.filter_mode == "none")
-    print(f"Predictions written: {args.output_tsv} ({passed}/{len(results)} rows passed)")
+    print(f"Predictions written: {args.output_tsv} ({len(output_results)}/{len(results)} rows written, output_policy={args.output_policy})")
     print(f"Top-k written: {args.topk_tsv}")
+    if args.all_results_tsv:
+        print(f"All results written: {args.all_results_tsv} ({len(results)} rows)")
     if args.print_topk:
-        for item in results:
+        for item in output_results:
             print(f"{item['query_id']}: {item['pred_cluster']} d2={item['pred_distance2']:.4f} conf={item['confidence']:.2%} status={item['filter_status']}")
             for candidate in item["topk"]:
                 print(f"  top{candidate['rank']}: {candidate['cluster']} d2={candidate['distance2']:.4f} p={candidate['confidence']:.2%} status={candidate['filter_status']}")

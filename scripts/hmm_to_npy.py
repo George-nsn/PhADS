@@ -83,21 +83,28 @@ def generate_hmm_matrix(domtblout_path, input_fasta, cluster_count,
         print(f"FATAL: hmmscan domtblout file not found: {domtblout_path}")
         sys.exit(1)
 
-    df = pd.read_csv(
-        domtblout_path,
-        sep=r'\s+',
-        comment='#',
-        header=None,
-        usecols=[0, 3, 13],
-        names=['target', 'query', 'bit_score'],
-        dtype={'target': str, 'query': str, 'bit_score': float}
-    )
+    try:
+        df = pd.read_csv(
+            domtblout_path,
+            sep=r'\s+',
+            comment='#',
+            header=None,
+            usecols=[0, 3, 13],
+            names=['target', 'query', 'bit_score'],
+            dtype={'target': str, 'query': str, 'bit_score': float}
+        )
+    except pd.errors.EmptyDataError:
+        df = pd.DataFrame(columns=['target', 'query', 'bit_score'])
 
     # Keep only records belonging to the input query set.
     df = df[df['query'].isin(id_to_idx)].copy()
     if df.empty:
-        print("ERROR: no hmmscan records matched the input FASTA query IDs")
-        sys.exit(1)
+        print("WARNING: no hmmscan records matched the input FASTA query IDs; writing an all-zero HMM matrix")
+        hmm_features = np.zeros((N, K), dtype=np.float32)
+        np.save(output_npy, hmm_features)
+        np.savetxt(output_txt, hmm_features, fmt='%.6f', delimiter='\t')
+        print(f"Matrix shape: {hmm_features.shape} (N={N}, K={K})")
+        return
 
     # Map hmmscan target names to column indices.
     df['k_idx'] = df['target'].map(lambda x: target_to_cluster_idx(x, K))

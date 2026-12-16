@@ -9,17 +9,16 @@ parent_label	sub_name	representative	count	is_split	strategy
 7	cluster_7	narp2_nmnat	28	False	latent_kmeans
 8	cluster_8	tad2	39	False	latent_kmeans
 9	cluster_9	AcrID1	3	False	latent_kmeans
-10	cluster_10__sub01	A0A496W7T8	100	True	latent_kmeans
-10	cluster_10__sub02	AFV3_109	18	True	latent_kmeans
-10	cluster_10__sub03	A0A842G382	12	True	latent_kmeans
+10	cluster_10__sub01	A0A496W7T8	107	True	latent_kmeans
+10	cluster_10__sub02	A0A7X6X7H7	16	True	latent_kmeans
+10	cluster_10__sub03	A0A661XIM7	7	True	latent_kmeans
 11	cluster_11	AcrIIC2	4	False	latent_kmeans
 12	cluster_12	ardu	33	False	latent_kmeans
 13	cluster_13	ugi	2	False	latent_kmeans
 14	cluster_14	acb1	15	False	latent_kmeans
 15	cluster_15	AcrIIA2	7	False	latent_kmeans
 16	cluster_16	dmd	2	False	latent_kmeans
-17	cluster_17__sub01	A0A316L907	51	True	latent_kmeans
-17	cluster_17__sub02	A0A1C6I0S4	36	True	latent_kmeans
+17	cluster_17	tad1	87	False	latent_kmeans
 18	cluster_18	AcrIF3	6	False	latent_kmeans
 19	cluster_19	AcrIIA13b	8	False	latent_kmeans
 20	cluster_20	AcrVIA3	5	False	latent_kmeans
@@ -59,7 +58,7 @@ parent_label	sub_name	representative	count	is_split	strategy
 54	cluster_54	dara	1	False	latent_kmeans
 55	cluster_55	AcrIF9	4	False	latent_kmeans
 56	cluster_56	AcrIF21	1	False	latent_kmeans
-57	cluster_57	abc2	2	False	latent_kmeans
+57	cluster_57	abc2	8	False	latent_kmeans
 58	cluster_58	AcrIIA26	4	False	latent_kmeans
 59	cluster_59	AcrIB9	1	False	latent_kmeans
 60	cluster_60	AcrIIA3	5	False	latent_kmeans
@@ -103,8 +102,8 @@ parent_label	sub_name	representative	count	is_split	strategy
 98	cluster_98	gnarl1	1	False	latent_kmeans
 99	cluster_99	AcrIIC7	1	False	latent_kmeans
 100	cluster_100	atd1	1	False	latent_kmeans
-101	cluster_101__sub01	A0A090R008	13	True	latent_kmeans
-101	cluster_101__sub02	A0A0J5FWW0	27	True	latent_kmeans
+101	cluster_101__sub01	A0A090R008	11	True	latent_kmeans
+101	cluster_101__sub02	A0AAJ1JGI0	29	True	latent_kmeans
 102	cluster_102	AcrIB2	1	False	latent_kmeans
 103	cluster_103	ardc	30	False	latent_kmeans
 104	cluster_104	AcrIE4-IF7	1	False	latent_kmeans
@@ -215,3 +214,4 @@ parent_label	sub_name	representative	count	is_split	strategy
 209	cluster_209	H_NS	1	False	latent_kmeans
 210	cluster_210	gp4	1	False	latent_kmeans
 211	cluster_211	gp5_5	1	False	latent_kmeans
+212	cluster_212	RelB3	1	False	latent_kmeans

@@ -18,10 +18,14 @@ import argparse
 import csv
 import json
 import os
+import shlex
 import shutil
+import socket
+import struct
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -30,6 +34,7 @@ import torch
 
 
 APP_VERSION = "0.6-best-ablation-triple-route"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 ESM2_MODEL_DIRNAME = "esm2_t33_650M_UR50D"
 PROST_MODEL_DIRNAME = "prot-t5-xl-uniref50-enc-onnx"
 DEFAULT_MODEL_REL = Path("database") / "PhADS_model" / "best_model"
@@ -39,6 +44,7 @@ MODEL_DIR_BY_TYPE = {
     "ProtT5": "prott5_model",
     "mix": "mix_model",
 }
+HMM_AMINO_ACIDS = set("ACDEFGHIKLMNPQRSTVWYX")
 
 
 def parse_args():
@@ -78,6 +84,11 @@ def parse_args():
     parser.add_argument("--allow-length-mismatch", action="store_true", help="Compatibility flag: trim ESM2/ProtT5 residue embeddings to the shorter length")
     parser.add_argument("--strict-residue-length", action="store_true", help="Fail if ESM2 and ProtT5 residue lengths differ; by default the shorter aligned length is used")
     parser.add_argument("--residue-batch-size", type=int, default=8, help="Prediction batch size for residue model")
+    parser.add_argument("--embedding-batch-size", type=int, default=1, help="GPU batch size for ESM2/ProtT5 embedding")
+    parser.add_argument("--embedding-batch-residues", type=int, default=4096, help="Maximum padded residues per embedding GPU batch")
+    parser.add_argument("--esm-embedding-batch-size", type=int, default=0, help="Override ESM2 embedding batch size; 0 uses --embedding-batch-size")
+    parser.add_argument("--prott5-embedding-batch-size", type=int, default=0, help="Override ProtT5 embedding batch size; 0 uses --embedding-batch-size")
+    parser.add_argument("--esm-early-stop", action="store_true", help="Stop ESM after the requested hidden layer; numerically equivalent for that layer")
     parser.add_argument("-v", "--version", action="store_true", help="Run database/model self-check")
     return parser.parse_args()
 
@@ -194,13 +205,64 @@ def resolve_paths(script_dir: Path, args) -> Dict[str, Path]:
 
 
 def run_cmd(cmd: List[str], cwd: Path, log_file: Path):
+    cmd = [str(x) for x in cmd]
+    if cmd and cmd[0].lower() == "hmmscan" and shutil.which("hmmscan") is None and os.name == "nt" and shutil.which("wsl"):
+        def to_wsl_arg(value: str) -> str:
+            path = Path(value)
+            if path.is_absolute() and path.drive:
+                drive = path.drive[0].lower()
+                tail = path.as_posix()[3:]
+                return f"/mnt/{drive}/{tail}"
+            return value
+
+        if "--domtblout" not in cmd or len(cmd) < 4:
+            raise ValueError(f"Unsupported hmmscan command for WSL staging: {cmd}")
+        dom_index = cmd.index("--domtblout") + 1
+        output_domtblout = Path(cmd[dom_index]).resolve()
+        hmm_database = Path(cmd[-2]).resolve()
+        input_fasta = Path(cmd[-1]).resolve()
+        cache_key = f"{hmm_database.stat().st_size}_{hmm_database.stat().st_mtime_ns}"
+        job_id = f"{os.getpid()}_{time.time_ns()}"
+        cache_dir = f"/tmp/phads_hmmer_cache/{cache_key}"
+        job_dir = f"/tmp/phads_hmmer_jobs/{job_id}"
+        local_input = f"{job_dir}/input.fasta"
+        local_domtblout = f"{job_dir}/output.domtblout"
+
+        hmmscan_options = cmd[1:-2]
+        hmmscan_options[dom_index - 1] = local_domtblout
+        options_text = " ".join(shlex.quote(value) for value in hmmscan_options)
+        source_database = to_wsl_arg(str(hmm_database))
+        source_input = to_wsl_arg(str(input_fasta))
+        destination_domtblout = to_wsl_arg(str(output_domtblout))
+        database_name = hmm_database.name
+        script = "\n".join([
+            "set -euo pipefail",
+            f"mkdir -p {shlex.quote(cache_dir)} {shlex.quote(job_dir)}",
+            f"trap \"rm -rf {job_dir}\" EXIT",
+            f"if [ ! -f {shlex.quote(cache_dir + '/.ready')} ]; then",
+            f"  rm -rf {shlex.quote(cache_dir)}",
+            f"  mkdir -p {shlex.quote(cache_dir)}",
+            f"  cp {shlex.quote(source_database)}* {shlex.quote(cache_dir + '/')} ",
+            f"  touch {shlex.quote(cache_dir + '/.ready')}",
+            "fi",
+            f"cp {shlex.quote(source_input)} {shlex.quote(local_input)}",
+            f"hmmscan {options_text} {shlex.quote(cache_dir + '/' + database_name)} {shlex.quote(local_input)}",
+            f"cp {shlex.quote(local_domtblout)} {shlex.quote(destination_domtblout)}",
+        ])
+        cmd = ["wsl", "bash", "-lc", script]
     log_file.parent.mkdir(parents=True, exist_ok=True)
     with log_file.open("a", encoding="utf-8") as log:
         log.write("\n" + "-" * 72 + "\n")
         log.write("[CMD] " + " ".join(str(x) for x in cmd) + "\n")
         log.write("[CWD] " + str(cwd) + "\n")
         log.flush()
-        ret = subprocess.run([str(x) for x in cmd], cwd=str(cwd), stdout=log, stderr=subprocess.STDOUT)
+        ret = subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            creationflags=NO_WINDOW,
+        )
     if ret.returncode != 0:
         tail = []
         if log_file.exists():
@@ -211,6 +273,12 @@ def run_cmd(cmd: List[str], cwd: Path, log_file: Path):
             for line in tail:
                 print("  " + line)
         raise RuntimeError(f"Command failed with code={ret.returncode}: {' '.join(str(x) for x in cmd)}")
+
+
+def run_cmd_timed(cmd: List[str], cwd: Path, log_file: Path) -> float:
+    started = time.time()
+    run_cmd(cmd, cwd, log_file)
+    return time.time() - started
 
 
 def read_fasta_ids(path: Path) -> List[str]:
@@ -224,6 +292,24 @@ def read_fasta_ids(path: Path) -> List[str]:
     if not ids:
         raise ValueError(f"No FASTA IDs found in {path}")
     return ids
+
+
+def write_hmmer_safe_fasta(source: Path, destination: Path) -> int:
+    """Write an HMMER-compatible FASTA while preserving IDs and sequence length."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    records = 0
+    with source.open("r", encoding="utf-8", errors="ignore") as src, destination.open("w", encoding="utf-8") as dst:
+        for line in src:
+            if line.startswith(">"):
+                records += 1
+                dst.write(line)
+                continue
+            cleaned = "".join(character if character in HMM_AMINO_ACIDS else "X" for character in line.strip().upper())
+            if cleaned:
+                dst.write(cleaned + "\n")
+    if records == 0:
+        raise ValueError(f"No FASTA records found while preparing HMMER input: {source}")
+    return records
 
 
 def is_missing(value: str) -> bool:
@@ -502,7 +588,57 @@ def write_qc(seq_ids: List[str], residue_artifact_dir: Path, hmm_npy: Path, domt
     txt_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def recv_exact(sock: socket.socket, size: int) -> bytes:
+    chunks = []
+    remaining = size
+    while remaining:
+        chunk = sock.recv(remaining)
+        if not chunk:
+            raise ConnectionError("Embedding service closed the connection early")
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    return b"".join(chunks)
+
+
+def request_embedding_service(address: str, input_fasta: Path, out_dir: Path, args, batch_size: int) -> Dict[str, object]:
+    host, port_text = address.rsplit(":", 1)
+    request = json.dumps({
+        "action": "embed",
+        "input_fasta": str(input_fasta),
+        "output_dir": str(out_dir),
+        "gpu_batch_size": int(batch_size),
+        "gpu_batch_residues": int(args.embedding_batch_residues),
+    }, ensure_ascii=False).encode("utf-8")
+    with socket.create_connection((host, int(port_text)), timeout=30) as sock:
+        sock.settimeout(None)
+        sock.sendall(struct.pack("!I", len(request)) + request)
+        response_size = struct.unpack("!I", recv_exact(sock, 4))[0]
+        response = json.loads(recv_exact(sock, response_size).decode("utf-8"))
+    if not response.get("ok"):
+        raise RuntimeError(
+            f"Embedding service failed: {response.get('error', 'unknown error')}\n"
+            f"{response.get('traceback', '')}"
+        )
+    return response
+
+
 def run_embedding(paths: Dict[str, Path], script_dir: Path, input_fasta: Path, out_dir: Path, model_path: Path, args, log_file: Path, model_kind: str):
+    batch_size = int(args.embedding_batch_size)
+    if model_kind == "esm2" and int(args.esm_embedding_batch_size) > 0:
+        batch_size = int(args.esm_embedding_batch_size)
+    if model_kind == "prostt5_onnx" and int(args.prott5_embedding_batch_size) > 0:
+        batch_size = int(args.prott5_embedding_batch_size)
+    service_env = "PHADS_ESM2_SERVICE" if model_kind == "esm2" else "PHADS_PROTT5_SERVICE"
+    service_address = os.environ.get(service_env)
+    if service_address:
+        response = request_embedding_service(service_address, input_fasta, out_dir, args, batch_size)
+        with log_file.open("a", encoding="utf-8") as log:
+            log.write(
+                f"\n[SERVICE] {model_kind} address={service_address} "
+                f"count={response.get('count')} elapsed={float(response.get('elapsed_seconds', 0.0)):.3f}s\n"
+            )
+        return
+
     cmd = [
         sys.executable,
         paths["translate_py"],
@@ -513,9 +649,13 @@ def run_embedding(paths: Dict[str, Path], script_dir: Path, input_fasta: Path, o
         "--model-kind", model_kind,
         "--cnn-weights", paths["cnn_weights"],
         "--device", args.device,
+        "--gpu-batch-size", str(batch_size),
+        "--gpu-batch-residues", str(args.embedding_batch_residues),
     ]
     if model_kind == "esm2":
         cmd.extend(["--esm-layer", str(getattr(args, "esm_layer", 30))])
+        if args.esm_early_stop:
+            cmd.append("--esm-early-stop")
     run_cmd(cmd, cwd=script_dir, log_file=log_file)
 
 
@@ -667,12 +807,14 @@ def run_deep_single(args, paths: Dict[str, Path], script_dir: Path, input_fasta:
     prost_dir = temp_dir / f"{prefix}prost_embeddings"
     pair_dir = temp_dir / f"{prefix}paired_residue_embeddings"
     domtblout = temp_dir / f"{prefix}hmm_results.domtblout"
+    hmm_input_fasta = temp_dir / f"{prefix}hmmer_safe_input.fasta"
     hmm_npy = temp_dir / f"{prefix}query_hmm_features_L2.npy"
     hmm_txt = temp_dir / f"{prefix}query_hmm_features_L2.txt"
     predict_out = work_dir / (f"{stem}_results.tsv" if output_stem else args.predict_output)
     topk_out = work_dir / (f"{stem}_prediction_topk.tsv" if output_stem else args.predict_topk_output)
 
     seq_ids = read_fasta_ids(protein_fasta)
+    write_hmmer_safe_fasta(protein_fasta, hmm_input_fasta)
     ids_path.write_text("\n".join(seq_ids) + "\n", encoding="utf-8")
     evo_dim = load_model_evo_dim(paths["map"])
     args.esm_layer = load_model_esm_layer(paths["map"])
@@ -683,29 +825,40 @@ def run_deep_single(args, paths: Dict[str, Path], script_dir: Path, input_fasta:
         step += 1
         print_step(step, total_steps, "Gene prediction", "done", f"{len(seq_ids)} proteins")
 
-    single_residue_dir = esm_dir
-    if args.model_type in {"ESM2", "mix"}:
-        step += 1
-        t0 = time.time()
-        print_step(step, total_steps, f"Generate ESM2 residue embeddings (layer {args.esm_layer})")
-        run_embedding(paths, script_dir, protein_fasta, esm_dir, paths["esm2_model"], args, log_file, "esm2")
-        print_step(step, total_steps, f"Generate ESM2 residue embeddings (layer {args.esm_layer})", "done", f"{time.time() - t0:.1f}s")
+    hmm_started = time.time()
+    hmm_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="phads-hmmscan")
+    hmm_future = hmm_executor.submit(
+        run_cmd_timed,
+        ["hmmscan", "--noali", "-o", "/dev/null", "--cpu", str(args.cpu), "--domtblout", domtblout, paths["hmm_db"], hmm_input_fasta],
+        script_dir,
+        temp_dir / "hmmscan.log",
+    )
+    try:
         single_residue_dir = esm_dir
+        if args.model_type in {"ESM2", "mix"}:
+            step += 1
+            t0 = time.time()
+            print_step(step, total_steps, f"Generate ESM2 residue embeddings (layer {args.esm_layer})")
+            run_embedding(paths, script_dir, protein_fasta, esm_dir, paths["esm2_model"], args, log_file, "esm2")
+            print_step(step, total_steps, f"Generate ESM2 residue embeddings (layer {args.esm_layer})", "done", f"{time.time() - t0:.1f}s")
+            single_residue_dir = esm_dir
 
-    if args.model_type in {"ProtT5", "mix"}:
+        if args.model_type in {"ProtT5", "mix"}:
+            step += 1
+            t0 = time.time()
+            print_step(step, total_steps, "Generate ProtT5 residue embeddings")
+            run_embedding(paths, script_dir, protein_fasta, prost_dir, paths["prost_model"], args, log_file, "prostt5_onnx")
+            print_step(step, total_steps, "Generate ProtT5 residue embeddings", "done", f"{time.time() - t0:.1f}s")
+            if args.model_type == "ProtT5":
+                single_residue_dir = prost_dir
+
         step += 1
-        t0 = time.time()
-        print_step(step, total_steps, "Generate ProtT5 residue embeddings")
-        run_embedding(paths, script_dir, protein_fasta, prost_dir, paths["prost_model"], args, log_file, "prostt5_onnx")
-        print_step(step, total_steps, "Generate ProtT5 residue embeddings", "done", f"{time.time() - t0:.1f}s")
-        if args.model_type == "ProtT5":
-            single_residue_dir = prost_dir
-
-    step += 1
-    t0 = time.time()
-    print_step(step, total_steps, "Run HMM alignment")
-    run_cmd(["hmmscan", "--cpu", str(args.cpu), "--domtblout", domtblout, paths["hmm_db"], protein_fasta], cwd=script_dir, log_file=log_file)
-    print_step(step, total_steps, "Run HMM alignment", "done", f"{time.time() - t0:.1f}s")
+        print_step(step, total_steps, "Wait for concurrent HMM alignment")
+        hmm_elapsed = hmm_future.result()
+        overlap_window = time.time() - hmm_started
+        print_step(step, total_steps, "Run HMM alignment", "done", f"{hmm_elapsed:.1f}s compute; {overlap_window:.1f}s overlap window")
+    finally:
+        hmm_executor.shutdown(wait=True, cancel_futures=True)
 
     step += 1
     t0 = time.time()
